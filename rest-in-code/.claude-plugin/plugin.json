@@ -1,0 +1,20 @@
+{
+  "name": "rest-in-code",
+  "version": "0.4.0",
+  "description": "AIで機能を消した後に残るコメント、TODO、文書などの残骸を片付け、捨てた機能の復活を防ぐ",
+  "author": {
+    "name": "sakurashita-sei",
+    "url": "https://github.com/sakurashita-sei"
+  },
+  "homepage": "https://github.com/sakurashita-sei/rest-in-code",
+  "repository": "https://github.com/sakurashita-sei/rest-in-code",
+  "license": "MIT",
+  "keywords": [
+    "cleanup",
+    "dead-code",
+    "leftovers",
+    "regression",
+    "pre-commit",
+    "japanese"
+  ]
+}

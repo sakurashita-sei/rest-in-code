@@ -1,0 +1,11 @@
+# 公開するのは、下に挙げたものだけ。直下に新しく作ったものは、ここに足すまでGitに入らない
+/*
+!/.gitignore
+!/.claude-plugin/
+!/.rest-in-code/
+!/rest-in-code/
+!/README.md
+!/LICENSE
+
+__pycache__/
+*.pyc

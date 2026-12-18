@@ -1,0 +1,15 @@
+{
+  "name": "rest-in-code",
+  "description": "rest-in-codeプラグインの配布元",
+  "owner": {
+    "name": "sakurashita-sei",
+    "url": "https://github.com/sakurashita-sei"
+  },
+  "plugins": [
+    {
+      "name": "rest-in-code",
+      "source": "./rest-in-code",
+      "description": "AIで機能を消した後に残るコメント、TODO、文書などの残骸を片付け、捨てた機能の復活を防ぐ"
+    }
+  ]
+}
