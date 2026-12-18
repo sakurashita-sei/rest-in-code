@@ -40,13 +40,6 @@ claude plugin marketplace update rest-in-code
 claude plugin update rest-in-code@rest-in-code
 ```
 
-インストールせずに試すときは、次のように起動する。
-
-```bash
-git clone https://github.com/sakurashita-sei/rest-in-code.git
-claude --plugin-dir rest-in-code/rest-in-code
-```
-
 必要なもの：
 
 - Git（WindowsではGit for Windows）
