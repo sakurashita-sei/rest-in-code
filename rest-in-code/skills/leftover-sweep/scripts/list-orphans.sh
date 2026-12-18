@@ -37,6 +37,10 @@ fi
 
 # list-prose.shと同じものを除く
 SKIP=(':(exclude,icase)*changelog*' ':(exclude).claude' ':(exclude).rest-in-code' ':(exclude)*.min.*' ':(exclude)*.lock')
+for d in $(git ls-files -co --exclude-standard 2>/dev/null | awk -F/ 'NF > 1 && /^\./ { print $1 }' | LC_ALL=C sort -u); do
+  case "$d" in .github|.claude|.rest-in-code) continue ;; esac
+  for ext in md mdx rst adoc html; do SKIP+=(":(exclude,glob)$d/**/*.$ext"); done
+done
 search() { git -c core.quotepath=off grep -I --untracked "$@" 2>/dev/null; }
 # 行の途中で切ると文字が壊れるので、行単位で切る
 cut_to() { LC_ALL=C awk -v max="$1" '{ n += length($0) + 1; if (n > max) { print "（長いので、ここから先は省いた）"; exit } print }'; }

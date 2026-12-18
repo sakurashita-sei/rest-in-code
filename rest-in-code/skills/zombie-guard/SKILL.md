@@ -9,6 +9,7 @@ allowed-tools:
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-sweep/scripts/gate.sh" returns)
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-sweep/scripts/gate.sh" returns *)
   - Bash(sh "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-sweep/scripts/gate.sh" record-returns)
+  - Bash(grep -rnIi *)
 ---
 
 # 復活検知
@@ -41,6 +42,19 @@ PowerShellでは`sh`が見つからないので、WindowsでもBashツールで�
 プログラムが見つけるのは、検索する語と、削除コミットで消えた名前、ファイル、行だけである。
 名前も書き方も変えて作り直されたものは、候補に出ない。
 戻っていないか見てほしいと頼まれたときとレビューのときは、候補が0件でも、一覧の機能名と差分を自分で読み比べ、同じ働きをするものがないかを見る。
+
+**Gitがないとき**は、プログラムが「Gitリポジトリではないか、まだコミットがないので、変更を比べられない。」と返す。
+変更を取り出せないので、代わりに、一覧の検索する語でフォルダー全体を探す。
+
+```bash
+grep -rnIi --exclude-dir=.rest-in-code --exclude-dir=node_modules --exclude-dir=.venv -e '<語1>' -e '<語2>' .
+```
+
+語に`-`、`_`、空白が入るときは、その3つの書き方をすべて`-e`で渡す。
+当たった箇所は、今回の変更ではなく、今あるもの全部である。
+次の2で、同じように1件ずつ判定する。
+削除コミットは読めないので、経緯のファイルだけを手がかりにする。
+報告には「Gitがないので、変更ではなくフォルダー全体を検索する語で探した」と書く。
 
 ### 2. 1件ずつ調べる
 
@@ -109,7 +123,7 @@ sh "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-sweep/scripts/gate.sh" record-return
 ```
 
 - **検索する語**：戻ってきたら必ず出てくる語を、コードの名前と日本語の呼び名から2〜5個選び、1つずつ`` ` ``で囲む。大文字と小文字、`-`、`_`、空白の違いは区別されない。`git grep -i`で今のコードに当たる語は、関係のない変更のたびにコミットを止めるので選ばない
-- **削除コミット**：削除と同じコミットに入れるなら「この行と同じ」と書く。もうコミットした後なら、そのハッシュを書く
+- **削除コミット**：削除と同じコミットに入れるなら「この行と同じ」と書く。もうコミットした後なら、そのハッシュを書く。Gitがなければ「なし」と書く
 
 **経緯**は`.rest-in-code/discarded/<機能名>.md`に書く。
 
@@ -126,6 +140,7 @@ sh "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-sweep/scripts/gate.sh" record-return
 理由をもっともらしく書くと、次に読む人はそれを事実として扱う。
 
 どちらのファイルも、削除と同じコミットに入れる。
+Gitがなければ、削除と同時に書いておく。
 
 ## 戻すと決まったとき
 

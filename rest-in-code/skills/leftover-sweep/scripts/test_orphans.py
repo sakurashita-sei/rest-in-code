@@ -105,6 +105,16 @@ class ListOrphans(unittest.TestCase):
         self.assertIn('先頭の60個だけを載せた', out)
         self.assertEqual(sum(line.startswith('[') for line in out.splitlines()), 60)
 
+    def test_does_not_count_notes_in_a_hidden_folder(self):
+        # 道具の作業メモに名前が出てきても、残りが1〜2か所の名前として載せ続ける
+        notes = self.repo / '.notes' / 'plan.md'
+        notes.parent.mkdir()
+        notes.write_text('countDaysInclusive と countDaysInclusive を見直す\n', encoding='utf-8')
+        self.git('rm', '-rq', 'src/loaner')
+        out = self.run_script()
+        self.assertIn('[countDaysInclusive] src/shared/dates.js:1:', out)
+        self.assertNotIn('.notes/plan.md', out)
+
     def test_ends_normally_outside_a_repository(self):
         plain = pathlib.Path(self.tmp.name) / 'plain'
         plain.mkdir()
@@ -112,6 +122,52 @@ class ListOrphans(unittest.TestCase):
                               capture_output=True, text=True)
         self.assertEqual(done.returncode, 0)
         self.assertIn('Gitリポジトリではない', done.stdout)
+
+
+PROSE = pathlib.Path(__file__).resolve().parent / 'list-prose.sh'
+
+
+class ListProse(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = pathlib.Path(self.tmp.name) / 'repo'
+        self.write('README.md', '# App\n\nクーポン番号を入れると割引される。\n')
+        self.write('.github/PULL_REQUEST_TEMPLATE.md', '# クーポンの確認手順\n')
+        for i in range(6):
+            self.write(f'.notes/session-{i}.md', '# 検討メモ\n' + '- 案を比べた。画面の配置を変える。\n' * 120)
+        self.write('.notes/view.html', '<!-- 下書き -->\n')
+        subprocess.run(['git', 'init', '-q'], cwd=self.repo, env=ENV, check=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, name, text):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding='utf-8')
+
+    def run_script(self):
+        done = subprocess.run(['bash', str(PROSE)], cwd=self.repo, env=ENV, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout
+
+    def test_keeps_the_full_text_when_a_hidden_folder_is_large(self):
+        out = self.run_script()
+        self.assertIn('### 文書（CHANGELOGを除く全文）', out)
+        self.assertIn('README.md:3:クーポン番号を入れると割引される。', out)
+        self.assertIn('.github/PULL_REQUEST_TEMPLATE.md:1:# クーポンの確認手順', out)
+
+    def test_names_the_files_in_a_hidden_folder(self):
+        out = self.run_script()
+        hidden = out.split('### 隠しフォルダーの文書')[1]
+        self.assertIn('.notes/session-0.md', hidden)
+        self.assertIn('.notes/view.html', hidden)
+        self.assertNotIn('案を比べた', out)
+        self.assertNotIn('下書き', out)
+
+    def test_has_no_hidden_section_without_a_hidden_folder(self):
+        subprocess.run(['rm', '-r', '.notes'], cwd=self.repo, check=True)
+        self.assertNotIn('隠しフォルダー', self.run_script())
 
 
 if __name__ == '__main__':
