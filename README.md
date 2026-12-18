@@ -52,7 +52,8 @@ claude --plugin-dir rest-in-code/rest-in-code
 - Git（WindowsではGit for Windows）
 - Python 3.8以上（コミット前の確認に使う）
 
-動作を確かめたのは、WSL2の上のLinuxだけである。
+Pythonがなければ、削除を含むコミットのたびに「確認できません。このままコミットしますか？」と聞く。
+`leftover-sweep`は、Pythonがなくても動く。
 
 ## プラグインの構造
 
