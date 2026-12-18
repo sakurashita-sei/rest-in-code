@@ -3,7 +3,9 @@
 !/.gitignore
 !/.claude-plugin/
 !/.rest-in-code/
-!/rest-in-code/
+!/.gitattributes
+!/hooks/
+!/skills/
 !/README.md
 !/LICENSE
 

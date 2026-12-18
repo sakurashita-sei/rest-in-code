@@ -51,15 +51,15 @@ Pythonがなければ、削除を含むコミットのたびに「確認でき�
 ## プラグインの構造
 
 ```text
-.claude-plugin/marketplace.json     配布元の定義
-rest-in-code/
-├── .claude-plugin/plugin.json      プラグインの定義
-├── hooks/hooks.json                git commitの前に確認を走らせるフック
-└── skills/
-    ├── leftover-sweep/             消した機能の残骸を探して片付ける
-    ├── leftover-recheck/           報告の前に、別のエージェントが探し直す
-    ├── pre-commit-sweep/           コミットの前に残骸を確認する（フックが呼ぶスクリプトを含む）
-    └── zombie-guard/               捨てた機能を記録し、復活を見つける
+.claude-plugin/
+├── marketplace.json            配布元の定義
+└── plugin.json                 プラグインの定義
+hooks/hooks.json                git commitの前に確認を走らせるフック
+skills/
+├── leftover-sweep/             消した機能の残骸を探して片付ける
+├── leftover-recheck/           報告の前に、別のエージェントが探し直す
+├── pre-commit-sweep/           コミットの前に残骸を確認する（フックが呼ぶスクリプトを含む）
+└── zombie-guard/               捨てた機能を記録し、復活を見つける
 ```
 
 | 名前 | 役割 |
