@@ -29,6 +29,11 @@ else
     removed=$(git diff HEAD --no-renames --no-ext-diff --numstat 2>/dev/null | awk '$2 != 0 { print; exit }')
     [ -n "$removed" ] || [ -f "$(git rev-parse --show-toplevel 2>/dev/null)/.rest-in-code/discarded.md" ] || exit 0
   fi
+  # Claude Codeの権限モードがautoなら、止めずに知らせるだけにする。コマンドの中の引用符は\"になるので、同じ文字列があっても当たらない
+  if printf '%s' "$input" | grep -Eq '"permission_mode"[[:space:]]*:[[:space:]]*"auto"'; then
+    printf '%s\n' '{"systemMessage": "Python 3.8以上が見つからないので、消したものの残骸や、捨てた機能の復活がないかを確認せずに、コミットへ進みます。"}'
+    exit 0
+  fi
   printf '%s\n' '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "Python 3.8以上が見つからないので、消したものの残骸や、捨てた機能の復活がないかを確認できません。このままコミットしますか？"}}'
   exit 0
 fi
