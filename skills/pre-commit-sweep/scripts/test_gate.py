@@ -227,12 +227,16 @@ class LauncherCase(RepoCase):
         self.addCleanup(shutil.rmtree, bins)
         self.path = os.environ['PATH']
 
-    def launch(self, command: str, cwd: pathlib.Path | None = None) -> dict[str, str] | None:
-        data = {'tool_name': 'Bash', 'tool_input': {'command': command}, 'cwd': str(cwd or self.repo)}
+    def output(self, command: str, cwd: pathlib.Path | None = None, mode: str = 'default') -> dict[str, object] | None:
+        data = {'permission_mode': mode, 'tool_name': 'Bash', 'tool_input': {'command': command}, 'cwd': str(cwd or self.repo)}
         p = subprocess.run([shutil.which('sh') or 'sh', str(LAUNCHER), 'hook'], input=json.dumps(data), capture_output=True, text=True,
                            cwd=cwd or self.repo, env={**os.environ, 'PATH': self.path})
         self.assertEqual((p.returncode, p.stderr), (0, ''))
-        return json.loads(p.stdout)['hookSpecificOutput'] if p.stdout.strip() else None
+        return json.loads(p.stdout) if p.stdout.strip() else None
+
+    def launch(self, command: str, cwd: pathlib.Path | None = None, mode: str = 'default') -> dict[str, str] | None:
+        out = self.output(command, cwd, mode)
+        return out['hookSpecificOutput'] if out else None
 
     def hook(self, command: str, cwd: pathlib.Path | None = None) -> str | None:
         out = self.launch(command, cwd)
@@ -262,6 +266,37 @@ class LauncherTest(LauncherCase, GateTest):
                 self.assertEqual(out['permissionDecision'], 'ask')
                 self.assertIn('このままコミットしますか', out['permissionDecisionReason'])
         self.assertEqual(self.launch(f'git -C {self.repo} commit -am x', pathlib.Path('/'))['permissionDecision'], 'ask')
+
+    def test_without_python_auto_mode_only_shows_a_message(self) -> None:
+        self.path = self.path_with()
+        (self.repo / 'coupon.js').unlink()
+        out = self.output('git commit -am x', mode='auto')
+        self.assertEqual(list(out), ['systemMessage'])
+        self.assertIn('Python 3.8以上が見つからない', out['systemMessage'])
+        self.assertIn('確認せずに', out['systemMessage'])
+
+    def test_without_python_auto_mode_is_silent_when_nothing_is_removed(self) -> None:
+        self.path = self.path_with()
+        self.write('new.js', 'export const a = 1;\n')
+        self.git('add', '-A')
+        self.assertIsNone(self.output('git commit -m x', mode='auto'))
+
+    def test_without_python_other_modes_ask(self) -> None:
+        self.path = self.path_with()
+        (self.repo / 'coupon.js').unlink()
+        for mode in ('default', 'acceptEdits', 'plan', 'dontAsk', 'bypassPermissions'):
+            with self.subTest(mode):
+                self.assertEqual(self.launch('git commit -am x', mode=mode)['permissionDecision'], 'ask')
+
+    def test_without_python_a_message_that_mentions_auto_mode_still_asks(self) -> None:
+        self.path = self.path_with()
+        (self.repo / 'coupon.js').unlink()
+        out = self.launch('git commit -am \'{"permission_mode": "auto"}\'')
+        self.assertEqual(out['permissionDecision'], 'ask')
+
+    def test_auto_mode_still_stops_a_removal_when_python_works(self) -> None:
+        self.git('rm', '-q', 'coupon.js')
+        self.assertEqual(self.launch('git commit -m x', mode='auto')['permissionDecision'], 'deny')
 
     def test_without_python_the_rest_passes(self) -> None:
         self.path = self.path_with()

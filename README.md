@@ -46,6 +46,7 @@ claude plugin update rest-in-code@rest-in-code
 - Python 3.8以上（コミット前の確認に使う）
 
 Pythonがなければ、削除を含むコミットのたびに「確認できません。このままコミットしますか？」と聞く。
+Claude Codeの権限モードがautoのときは、聞かずに、確認していないことを表示してコミットへ進む。
 `leftover-sweep`は、Pythonがなくても動く。
 
 ## プラグインの構造
